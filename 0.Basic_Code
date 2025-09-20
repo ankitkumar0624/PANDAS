@@ -1,0 +1,191 @@
+import pandas as pd
+import numpy as np 
+
+## creating dataframe using CSV
+df = pd.read_csv('file_path')
+##creating pandas dataframe using EXCEL
+df=pd.read_excel('file_path')
+##creating pandas dataframe using List of tuples
+List_data=[
+    ('2001-06-24','32','10','snow'),('2001-06-28','22','20','rainy')
+]
+df = pd.DataFrame(List_data,columns =['date','temperature','wind_speed','event'])
+df
+##creating pandas dataframe using list of dictionary
+List_dictionary =[{'date':'2001-06-24','temperature':'32','wind_speed':10,'event':'snow'},
+                  {'date':'2001-06-28','temperature':'22','wind_speed':20,'event':'rainy'}]
+df=pd.DataFrame(List_dictionary)
+df
+## creating dataframe using Python Dictionary
+weather_data ={
+    'date':['2001-06-24','2001-06-28','2001-11-11'],
+    'temperature':[24,26,28],
+    'Windspeed' : [10,20,30],
+    'event':['rainy','snow','sunlight']
+}
+df=pd.DataFrame(weather_data)
+df
+## view 
+df.shape
+row,col=df.shape
+print(row,col)
+df.head(1)
+df.tail(2)
+##columns
+df.columns
+## single column selection
+df['event']
+df['temperature'].max()
+## multi column selections
+df[['temperature','event']]
+## filter
+df[df['temperature'] == df['temperature'].max()]
+##writing data to CSV
+df=pd.read_csv('file_name')
+##u want to skip first or nth row because your header present in below rows
+df=pd.read_csv('file_name',header=1)
+##if your csv file does not contain an header but you want provide explicity
+df=pd.read_csv('file_name',header=None, names=['date','temperature','wind_speed','event'])
+##finaaly writting df to csv
+df.to_csv('new_file_name')
+
+
+## -- fillna and dropna
+## creating dataframe using Python Dictionary
+weather_data ={
+    'date':['2001-06-24','2001-06-28','2001-11-11'],
+    'temperature':[24,None,28],
+    'Windspeed' : [10,20,None],
+    'event':['rainy','snow',None]
+}
+
+df=pd.DataFrame(weather_data)
+df
+## dealing with missing value
+## 1st method fillna for handling NONE value 
+new_df = df.fillna(0)
+new_df
+new_df=df.fillna(
+    {
+        'temperature':0,
+        'Windspeed':0,
+        'event':'not event'
+    }
+)
+new_df
+## 2nd method dropna for handling dropping of NONE present in given rows
+new_df=df.dropna()
+new_df
+## if none present in all columns value of particular records
+new_df=df.dropna(how='all')
+new_df
+
+## dealing replace method in pandas dataframe
+weather_data ={
+    'date':['2001-06-24','2001-06-28','2001-11-11'],
+    'temperature':['24 F',-9999,'28 C'],
+    'Windspeed' : ['10 mph','20 mph',-8888],
+    'event':['rainy','snow',-9999]
+}
+df=pd.DataFrame(weather_data)
+df
+new_df = df.replace({
+    'temperature':-9999,
+    'Windspeed':-8888,
+},np.nan)
+new_df
+new_df = new_df.replace({
+    'event':-9999,
+},'not an event')
+new_df
+new_df=new_df.replace({
+    'temperature':'[A-Za-z]',
+    'Windspeed':'[A-Za-z]',
+},'',regex=True)
+new_df
+
+## dealing GRoup by in pandas dataframe
+weather_data ={
+    'city' : ['bhubaneswar','delhi','bhubaneswar'],
+    'date':['2001-06-24','2001-06-28','2001-11-11'],
+    'temperature':[24,42,28],
+    'Windspeed' : [10,20,5],
+    'event':['rainy','snow','suuny']
+}
+
+df=pd.DataFrame(weather_data)
+new_df=df.groupby('city')
+
+for city,city_df in new_df:
+  print(city)
+  print(city_df)
+new_df.max()
+new_df.min()
+
+
+## concatenation of dataframe's pandas
+india_data =pd.DataFrame({
+    'city' : ['bhubaneswar','delhi','bhubaneswar'],
+    'temperature':[24,42,28],
+    'Windspeed' : [10,20,5],
+    'event':['rainy','snow','suuny']
+})
+india_data
+us_data =pd.DataFrame({
+    'city' : ['texas','kentucky','arkansas'],
+    'temperature':[24,42,28],
+    'Windspeed' : [10,20,5],
+    'event':['rainy','snow','suuny']
+})
+
+us_data
+new_df=pd.concat([india_data,us_data])
+new_df
+new_df=pd.concat([india_data,us_data],ignore_index=True)
+new_df
+new_df=pd.concat([india_data,us_data],keys=['india','us'])
+new_df
+india_data1 =pd.DataFrame({
+    'city' : ['bhubaneswar','delhi','bhubaneswar'],
+    'temperature':[24,42,28]
+})
+india_data2 =pd.DataFrame({
+    'city' : ['bhubaneswar','delhi','bhubaneswar'],
+    'Windspeed' : [10,20,5],
+})
+new_df=pd.concat([india_data1,india_data2],axis=1)
+new_df
+india_data1 =pd.DataFrame({
+    'city' : ['delhi','bhubaneswar','mumbai'],
+    'temperature':[24,42,28]
+},index=[0,1,2])
+india_data2 =pd.DataFrame({
+    'city' : ['bhubaneswar','delhi','mumbai'],
+    'Windspeed' : [10,20,5],
+},index=[1,0,2])
+new_df=pd.concat([india_data1,india_data2],axis=1)
+new_df
+
+
+
+## merging of Two dataframe of pandas having differents cols, INNER(default), OUTTER, LEFT, RIGHT
+india_data1 =pd.DataFrame({
+    'city' : ['bhubaneswar','delhi','mumbai','punjab'],
+    'temperature':[24,42,28,2]
+})
+india_data2 =pd.DataFrame({
+    'city' : ['bhubaneswar','delhi','mumbai'],
+    'Windspeed' : [10,20,5]
+})
+## by default, its an inner join
+new_df=pd.merge(india_data1,india_data2,on='city')
+new_df
+# its an outer join 
+new_df=pd.merge(india_data1,india_data2,on='city',how='outer')
+new_df 
+# its an left join 
+new_df=pd.merge(india_data1,india_data2,on='city',how='left')
+new_df
+# its an right join 
+new_df=pd.merge(india_data1,india_data2,on='city',how='right')
+new_df
